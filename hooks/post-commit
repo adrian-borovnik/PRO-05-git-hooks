@@ -1,0 +1,19 @@
+#!/bin/sh
+
+REPO_ROOT=$(git rev-parse --show-toplevel)
+LOG_FILE="$REPO_ROOT/commit_log.txt"
+
+HASH=$(git log -1 --pretty=format:'%H')
+AUTHOR=$(git log -1 --pretty=format:'%an <%ae>')
+DATE=$(git log -1 --pretty=format:'%ad' --date=iso)
+MESSAGE=$(git log -1 --pretty=format:'%s')
+
+{
+  echo "----------------------------------------"
+  echo "Commit:  $HASH"
+  echo "Author:  $AUTHOR"
+  echo "Date:    $DATE"
+  echo "Message: $MESSAGE"
+} >> "$LOG_FILE"
+
+echo "Commit zabeležen v $LOG_FILE"

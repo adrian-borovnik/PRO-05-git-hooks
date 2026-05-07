@@ -1,0 +1,25 @@
+#!/bin/sh
+
+COMMIT_MSG_FILE="$1"
+FIRST_WORD=$(head -n1 "$COMMIT_MSG_FILE" | awk '{print $1}')
+
+ALLOWED_VERBS="Add Fix Update Delete Remove Refactor Improve Rename Move Merge Revert Bump Format Document Implement Optimize Cleanup Configure Disable Enable Introduce Replace"
+
+echo "Preverjam commit sporočilo..."
+
+if [ -z "$FIRST_WORD" ]; then
+  echo "Commit sporočilo je prazno"
+  exit 1
+fi
+
+for VERB in $ALLOWED_VERBS; do
+  if [ "$FIRST_WORD" = "$VERB" ]; then
+    echo "Commit sporočilo OK"
+    exit 0
+  fi
+done
+
+echo "Commit sporočilo se mora začeti z enim od dovoljenih glagolov:"
+echo "  $ALLOWED_VERBS"
+echo "Trenutno se začne z: '$FIRST_WORD'"
+exit 1

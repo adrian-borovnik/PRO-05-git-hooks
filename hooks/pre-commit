@@ -1,0 +1,66 @@
+#!/bin/sh
+
+FILES="main.py test_main.py"
+
+echo "Statična analiza (ruff)..."
+
+python3 -m ruff check $FILES
+
+if [ $? -ne 0 ]; then
+  echo "Ruff je našel napake (statična analiza failed)"
+  exit 1
+fi
+
+echo "Ruff OK"
+echo "Preverjam format (black --check)..."
+
+python3 -m black --check $FILES
+
+if [ $? -ne 0 ]; then
+  echo "Koda ni pravilno formatirana (Black)"
+  echo "Za popravek zaženi: black $FILES"
+  exit 1
+fi
+
+echo "Format OK"
+echo "Dinamična analiza (cProfile)..."
+
+python3 -m cProfile -s cumulative main.py > /dev/null
+
+if [ $? -ne 0 ]; then
+  echo "cProfile je javil napako pri izvajanju main.py"
+  exit 1
+fi
+
+echo "cProfile OK"
+echo "Dinamična analiza (tracemalloc)..."
+
+python3 -c "
+import tracemalloc, runpy, sys, io
+tracemalloc.start()
+sys.stdout = io.StringIO()
+runpy.run_path('main.py', run_name='__main__')
+sys.stdout = sys.__stdout__
+current, peak = tracemalloc.get_traced_memory()
+tracemalloc.stop()
+print(f'tracemalloc: current={current} B, peak={peak} B')
+"
+
+if [ $? -ne 0 ]; then
+  echo "tracemalloc je javil napako pri izvajanju main.py"
+  exit 1
+fi
+
+echo "tracemalloc OK"
+echo "Poganjam unit teste (test_main.py)..."
+
+python3 -m unittest test_main.py
+
+if [ $? -ne 0 ]; then
+  echo "Unit testi niso uspeli"
+  exit 1
+fi
+
+echo "Testi OK"
+
+exit 0
